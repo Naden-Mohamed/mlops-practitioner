@@ -7,11 +7,11 @@ from skl2onnx.common.data_types import FloatTensorType
 
 from prodml.config.config import get_settings
 from prodml.features import FeaturePipeline
-from prodml.predict import DurationPredictor
+from prodml.predict import SentimentAnalyzer
 
 
 def export_to_onnx(pickly_path: str, onnx_path: str):
-    feature_pipeline, model = DurationPredictor(pickly_path).load()
+    feature_pipeline, model = SentimentAnalyzer(pickly_path).load()
     num_features = len(feature_pipeline.dv.feature_names_)
     initial_type = [("float_input", FloatTensorType([None, num_features]))]
     onnx_model = cast(
@@ -25,9 +25,9 @@ def export_to_onnx(pickly_path: str, onnx_path: str):
     return onnx_model
 
 
-def vectorize_for_onnx(feature_pipeline: FeaturePipeline, raw_df) -> np.ndarray:
+def vectorize_for_onnx(feature_pipeline: FeaturePipeline) -> np.ndarray:
     """Run the (non-ONNX) DictVectorizer step and densify for onnxruntime."""
-    X = feature_pipeline.transform(raw_df)
+    X = feature_pipeline.full_pipeline()
     dense_X = cast(Any, X).toarray() if hasattr(X, "toarray") else X
     return np.asarray(dense_X, dtype=np.float32)
 

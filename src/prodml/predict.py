@@ -5,7 +5,7 @@ from prodml.config.config import get_settings
 settings = get_settings()
 
 
-class DurationPredictor:
+class SentimentAnalyzer:
     def __init__(
         self, model_bundle_path: str = settings.linear_regression_model_path
     ) -> None:

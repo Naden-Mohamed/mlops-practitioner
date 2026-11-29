@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     dataset_path = (
         Path(__file__).parent.parent.parent.parent
         / "data"
-        / "green_tripdata_2026-05.parquet"
+        / "Egypt_Tourism_Sentiment_Analysis.csv"
     )
     onnx_model_path = (
         Path(__file__).parent.parent.parent.parent / "models" / "lr_baseline.onnx"
