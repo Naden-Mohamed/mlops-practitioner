@@ -1,13 +1,13 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class PredictRequest(BaseModel):
-    trip_distance: float = Field(..., gt=0, lt=200)
-    passenger_count: int = Field(..., gt=0, lt=6)
+    review: str
 
 
 class PredictionResponse(BaseModel):
-    prediction: float
+    label: str
+    probabilities: dict[str, float]
     model_version: str
     correlation_id: str | None = None
     latency_ms: float

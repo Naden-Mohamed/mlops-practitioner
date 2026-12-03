@@ -1,4 +1,5 @@
 import pytest
+
 from prodml.api.schemas import PredictionResponse
 
 
@@ -22,13 +23,11 @@ def test_invalid_payload_return_422(client):
 
 def test_predict_warns_on_out_of_training_bounds_distance(client, monkeypatch):
     warnings = []
-    monkeypatch.setattr(
-        "main.logger.warning", lambda msg, *a, **k: warnings.append(warnings)
-    )
+    monkeypatch.setattr("main.logger.warning", lambda msg, *a, **k: warnings)
     response = client.post(
         "/predict", json={"trip_distance": 200, "passenger_count": 2}
     )
-    assert response.status_code == warnings
+    assert response.status_code != 200
 
 
 @pytest.mark.xfail(

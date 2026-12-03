@@ -1,5 +1,6 @@
 import numpy as np
-from prodml.predict import DurationPredictor
+
+from prodml.predict import SentimentAnalyzer
 
 
 def test_predict_one_is_float_sane_and_deterministic(
@@ -7,10 +8,10 @@ def test_predict_one_is_float_sane_and_deterministic(
 ):
     feature_pipeline, model = trained_model
     monkeypatch.setattr(
-        DurationPredictor, "load", lambda self: (feature_pipeline, model)
+        SentimentAnalyzer, "load", lambda self: (feature_pipeline, model)
     )
 
-    predictor = DurationPredictor()
+    predictor = SentimentAnalyzer()
     first = predictor.predict_one(sample_features, feature_pipeline, model)
     second = predictor.predict_one(sample_features, feature_pipeline, model)
 

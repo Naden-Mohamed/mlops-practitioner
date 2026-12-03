@@ -1,8 +1,8 @@
-import time
 import logging
+import time
 from functools import wraps
-from prodml.config.logging_conf import setup_logging
 
+from prodml.config.logging_conf import setup_logging
 
 setup_logging()
 logger = logging.getLogger("prodml.api")

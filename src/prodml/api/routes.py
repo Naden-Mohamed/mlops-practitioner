@@ -1,48 +1,44 @@
 import time
-import logging
-from fastapi import APIRouter, Request, HTTPException
-from prodml.api.schemas import PredictRequest, PredictionResponse
+
+from fastapi import APIRouter, HTTPException, Request
+
+from prodml.api.schemas import PredictionResponse, PredictRequest
 from prodml.config.logging_conf import get_correlation_id
-from prodml.config.logging_conf import setup_logging
 
 route = APIRouter()
-setup_logging()
-logger = logging.getLogger("prodml.api")
 
 
-@route.get("health")
-def check_health(request: Request):
+@route.get("/health/live")
+def check_health():
+    return {"status": "process is up"}
+
+
+@route.get("/health/ready")
+def load_model(request: Request):
     if request.app.state.model:
-        return {"status": "Healthy"}
+        return {"status": "model is loaded"}
     else:
-        return {"status": "model is not loaded"}
+        raise AttributeError()
 
 
 @route.post("/predict")
-async def predict(request: Request, data: PredictRequest) -> PredictionResponse:
+def predict(request: Request, data: PredictRequest) -> PredictionResponse:
     start_time = time.perf_counter()
 
-    if data.trip_distance > 100:
-        logger.warning(
-            "Input value outside expected training bounds",
-            extra={"extra_fields": {"trip_distance": data.trip_distance}},
+    if not data.review:
+        request.app.state.logger.warning(
+            "Input value not found",
         )
 
-    features = [data.trip_distance, data.passenger_count]
-    logger.debug(
-        "Extracted feature vector for prediction",
-        extra={"extra_fields": {"features": features}},
-    )
-
     try:
-        prediction = request.app.state.model.predict(features)
+        prediction = request.app.state.model.predict(data.review)
     except Exception:
-        logger.exception("Model prediction failure")
+        request.app.state.logger.exception("Model prediction failure")
         raise HTTPException(status_code=500, detail="Prediction failed")
 
     latency_ms = (time.perf_counter() - start_time) * 1000
 
-    logger.info(
+    request.app.state.logger.info(
         "Prediction served successfully",
         extra={
             "extra_fields": {
@@ -53,7 +49,8 @@ async def predict(request: Request, data: PredictRequest) -> PredictionResponse:
     )
 
     return PredictionResponse(
-        prediction=prediction,
+        label=prediction,
+        probabilities=prediction,  # output probabilities from predict function
         model_version=request.app.state.model.name,
         correlation_id=get_correlation_id(),
         latency_ms=latency_ms,

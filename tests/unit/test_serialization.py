@@ -1,7 +1,7 @@
 import numpy as np
 
-from prodml.export import vectorize_for_onnx
 from prodml.config.config import get_settings
+from prodml.export import vectorize_for_onnx
 
 N_VALIDATION_ROWS = 500
 ATOL = 1e-4
@@ -11,7 +11,7 @@ settings = get_settings()
 
 def test_onnx_predictions_match_pickle(validation_rows, bundle, onnx_session):
     feature_pipeline, model = bundle
-    X_dense = vectorize_for_onnx(feature_pipeline, validation_rows)
+    X_dense = vectorize_for_onnx(feature_pipeline)
 
     pred_pkl = model.predict(X_dense)
     input_name = onnx_session.get_inputs()[0].name

@@ -1,30 +1,28 @@
-from pydantic_settings import BaseSettings
-import os
-from path import Path
+import logging
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-    app_name: str = "mlops"
-    app_version: str = "0.0.1v"
-    random_forest_model_path = (
-        Path(__file__).parent.parent.parent.parent / "models" / "rf_baseline.pkl"
-    )
-    linear_regression_model_path = (
-        Path(__file__).parent.parent.parent.parent / "models" / "lr_baseline.pkl"
-    )
-    dataset_path = (
-        Path(__file__).parent.parent.parent.parent
-        / "data"
-        / "green_tripdata_2026-05.parquet"
-    )
-    onnx_model_path = (
-        Path(__file__).parent.parent.parent.parent / "models" / "lr_baseline.onnx"
-    )
-
-    class Config:
-        env_file = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
-        env_file_encoding = "utf-8"
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", env_prefix="PRODML_")
+    app_name: str = "prodml"
+    app_version: str = "0.1.0"
+    root_logger: Literal[10] = logging.DEBUG
+    model_path: Path = ROOT / "models" / "sentiment_lr.joblib"
+    onnx_model_path: Path = (
+        ROOT / "tmp_path" / "sentiment_lr.onnx"
+    )  # Tests shouldn't write to production paths ("models/")
+    dataset_path: Path = ROOT / "data" / "Egypt_Tourism_Sentiment_Analysis.csv"
+    test_size: float = 0.2
+    random_seed: int = 42
+    max_features: int = 5000
 
 
-def get_settings():
+@lru_cache
+def get_settings() -> Settings:
     return Settings()
